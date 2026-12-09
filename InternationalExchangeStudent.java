@@ -1,7 +1,6 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 
-class InternationalExchangeStudent implements UniversityEntityOperations {
+class InternationalExchangeStudent implements UniversityEntityOperations, Enroll {
     public String id;
     public String fullName;
     public String homeUniversity;

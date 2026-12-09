@@ -1,7 +1,6 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 
-class ExternalAuditor implements UniversityEntityOperations {
+class ExternalAuditor implements UniversityEntityOperations, Enroll {
     public String id;
     public String fullName;
     public String organization;

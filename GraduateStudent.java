@@ -1,7 +1,6 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 
-class GraduateStudent implements UniversityEntityOperations {
+class GraduateStudent implements UniversityEntityOperations, Enroll {
     // Exposed public fields duplicated from RegularUndergrad
     public String id;
     public String fullName;

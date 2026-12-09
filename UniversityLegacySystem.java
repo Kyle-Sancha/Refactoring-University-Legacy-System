@@ -1,17 +1,6 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-interface UniversityEntityOperations {
-    void registerToSystem();
-    void enrollCourse(String courseCode, int units);
-    void dropCourse(String courseCode);
-    double calculateTuitionOrStipend();
-    void processPayment(double amount);
-    void applyScholarshipOrGrant(double percentage);
-    void issueTranscriptOrRecord();
-    void approveClearance();
-}
-
 public class UniversityLegacySystem {
 
     public static ArrayList<UniversityEntityOperations> database = new ArrayList<>();
@@ -110,12 +99,12 @@ public class UniversityLegacySystem {
                 }
             } else if (choice.equals("3")) {
                 UniversityEntityOperations entity = selectEntity();
-                if (entity != null) {
+                if (entity instanceof Enroll) {
                     System.out.print("Course Code (e.g., IT202): ");
                     String code = scanner.nextLine();
                     System.out.print("Units: ");
                     int units = Integer.parseInt(scanner.nextLine());
-                    entity.enrollCourse(code, units);
+                    ((Enroll) entity).enrollCourse(code, units);
                 }
             } else if (choice.equals("4")) {
                 UniversityEntityOperations entity = selectEntity();

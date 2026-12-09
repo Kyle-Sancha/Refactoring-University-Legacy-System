@@ -1,7 +1,6 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 
-class TeachingAssistant implements UniversityEntityOperations {
+class TeachingAssistant implements UniversityEntityOperations, Enroll {
     public String id;
     public String fullName;
     public String assignedCourse;
@@ -23,9 +22,9 @@ class TeachingAssistant implements UniversityEntityOperations {
     }
 
     @Override
-    public void enrollCourse(String courseCode, int u) {
-        enrolledCourses.add(courseCode + " (" + u + "u)");
-        units += u;
+    public void enrollCourse(String courseCode, int units) {
+        enrolledCourses.add(courseCode + " (" + units + "u)");
+        this.units += units;
         System.out.println("[ENROLL] TA " + fullName + " enrolled in " + courseCode);
     }
 

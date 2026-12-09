@@ -1,7 +1,6 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 
-class RegularUndergrad implements UniversityEntityOperations {
+class RegularUndergrad implements UniversityEntityOperations, Enroll {
     // Exposed public fields (No encapsulation)
     public String id;
     public String fullName;
