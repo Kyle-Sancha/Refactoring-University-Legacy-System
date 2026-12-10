@@ -4,7 +4,7 @@ public abstract class UniversityMember implements Registrable, Enroll, Bill, Rec
     private String id;
     private String fullName;
     private ArrayList<String> courses = new ArrayList<>();
-    private ArrayList<Integer> courseUnits = new ArrayList<>();   // FIX: track units per course
+    private ArrayList<Integer> courseUnits = new ArrayList<>(); 
     private int totalUnits = 0;
     private double balance = 0.0;
     private boolean cleared = false;
@@ -66,19 +66,21 @@ public abstract class UniversityMember implements Registrable, Enroll, Bill, Rec
 
     // ---- payment ----
     public void processPayment(double amount){
-        if (amount <= 0) {
+        if(amount <= 0) {
             System.out.println("[ERROR] Invalid payment amount.");
             return;
         }
-        if (requiresPositivePayment() && amount > getBalance() + 0.001) {
+        if(requiresPositivePayment() && amount > getBalance() + 0.001) {
             System.out.println("[ERROR] Payment exceeds outstanding balance.");
             return;
         }
         balance -= amount;
         System.out.println(getPaymentMessage(amount));
     }
-
-    protected boolean requiresPositivePayment(){ return false; }
+    // ---- Constraints ----
+    protected boolean requiresPositivePayment(){ 
+        return false; 
+    }
     protected abstract String getPaymentMessage(double amount);
 
     // ---- clearance ----
@@ -106,10 +108,11 @@ public abstract class UniversityMember implements Registrable, Enroll, Bill, Rec
     public abstract void applyBenefit(double value);
 
     // ---- special attribute ----
-    public String getSpecialUpdatePrompt() { return null; }
+    public String getSpecialUpdatePrompt(){
+        return null;
+    }
     public void updateSpecialAttribute(String newValue) { }
 
-    // FIX: declare abstract methods used by the menu / subclasses
     public abstract double calculateAmountDue();
     public abstract void issueRecord();
 }
