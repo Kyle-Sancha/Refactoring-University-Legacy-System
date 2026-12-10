@@ -18,10 +18,11 @@ public class UniversityLegacySystem {
                 case "1": listRecords(); break;
                 case "2": registerNewPerson(); break;
                 case "3": enrollCourse(); break;
-                case "4": assessAndApplyGrant(); break;
-                case "5": processPayment(); break;
-                case "6": viewRecordAndClearance(); break;
-                case "7": updateSpecialAttribute(); break;
+                case "4": dropCourse(); break;
+                case "5": assessAndApplyGrant(); break;
+                case "6": processPayment(); break;
+                case "7": viewRecordAndClearance(); break;
+                case "8": updateSpecialAttribute(); break;
                 case "0":
                     running = false;
                     System.out.println("Shutting down University Legacy System...");
@@ -48,10 +49,11 @@ public class UniversityLegacySystem {
         System.out.println("1. List All Registered Records");
         System.out.println("2. Register New Person");
         System.out.println("3. Enroll Course");
-        System.out.println("4. Assess Tuition / Billing & Apply Grant");
-        System.out.println("5. Process Payment");
-        System.out.println("6. View Official Record & Check Clearance");
-        System.out.println("7. Special Administrative Update");
+        System.out.println("4. Drop Course");
+        System.out.println("5. Assess Tuition / Billing & Apply Grant");
+        System.out.println("6. Process Payment");
+        System.out.println("7. View Official Record & Check Clearance");
+        System.out.println("8. Special Administrative Update");
         System.out.println("0. Exit System");
         System.out.print("Select option: ");
     }
@@ -130,6 +132,18 @@ public class UniversityLegacySystem {
             return;
         }
         member.enrollCourse(code, units);
+    }
+
+    private static void dropCourse() {
+        UniversityMember member = selectMember(indexPrompt());
+        if (member == null) return;
+        System.out.print("Course Code to Drop (e.g., IT202): ");
+        String code = scanner.nextLine().trim();
+        if (code.isEmpty()) {
+            System.out.println("[ERROR] Course code cannot be empty.");
+            return;
+        }
+        member.dropCourse(code);
     }
 
     private static void assessAndApplyGrant() {
