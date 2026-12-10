@@ -1,71 +1,68 @@
-import java.util.ArrayList;
+public class TeachingAssistant extends UniversityMember implements Stipend {
+    private String assignedCourse;
+    private double monthlyStipend = 18000.0;
 
-class TeachingAssistant implements UniversityEntityOperations, Enroll {
-    public String id;
-    public String fullName;
-    public String assignedCourse;
-    public ArrayList<String> enrolledCourses = new ArrayList<>();
-    public int units = 0;
-    public double tuitionBalance = 0.0;
-    public double monthlyStipend = 18000.0;
-    public boolean cleared = false;
-
-    public TeachingAssistant(String id, String fullName, String assignedCourse) {
-        this.id = id;
-        this.fullName = fullName;
+    public TeachingAssistant(String id, String fullName, String assignedCourse){
+        super(id, fullName);
         this.assignedCourse = assignedCourse;
     }
 
-    @Override
-    public void registerToSystem() {
-        System.out.println("[REG] Teaching Assistant " + fullName + " assigned to assist " + assignedCourse);
+    public void registerToSystem(){
+        System.out.println("[REG] Teaching Assistant " + getFullName() + " assigned to assist " + assignedCourse);
     }
 
-    @Override
-    public void enrollCourse(String courseCode, int units) {
-        enrolledCourses.add(courseCode + " (" + units + "u)");
-        this.units += units;
-        System.out.println("[ENROLL] TA " + fullName + " enrolled in " + courseCode);
+    public String getListingLine(){
+        return "[TA] " + getId() + " - " + getFullName() + " (Assisting: " + assignedCourse + ")";
     }
 
-    @Override
-    public void dropCourse(String courseCode) {
-        enrolledCourses.removeIf(c -> c.startsWith(courseCode));
-        System.out.println("[DROP] TA dropped " + courseCode);
+    protected String getEnrollMessage(String courseCode){ 
+        return "[ENROLL] TA " + getFullName() + " enrolled in " + courseCode;
+    }
+    protected String getDropMessage(String courseCode){ 
+        return "[DROP] TA dropped " + courseCode; 
     }
 
-    @Override
-    public double calculateTuitionOrStipend() {
-        double grossTuition = (units * 2800.0) + 6000.0;
-        tuitionBalance = grossTuition - monthlyStipend;
-        return tuitionBalance;
+    public double calculateAmountDue(){
+        double grossTuition = (getTotalUnits() * 2800.0) + 6000.0;
+        setBalance(grossTuition - monthlyStipend);
+        return getBalance();
     }
 
-    @Override
-    public void processPayment(double amount) {
-        tuitionBalance -= amount;
-        System.out.println("[BILLING] TA Ledger adjusted by PHP " + amount + ". Net Balance: PHP " + tuitionBalance);
+    protected String getPaymentMessage(double amount){
+        return "[BILLING] TA Ledger adjusted by PHP " + amount + ". Net Balance: PHP " + getBalance();
     }
 
-    @Override
-    public void applyScholarshipOrGrant(double percentage) {
-        monthlyStipend += (monthlyStipend * percentage);
+    public double getMonthlyStipend(){
+         return monthlyStipend;
+   }
+    public String getBenefitPrompt(){
+         return "Enter stipend adjustment rate (e.g. 0.1 for 10% increase): ";
+    }
+    public void applyBenefit(double value){
+         adjustStipend(value); 
+    }
+
+    public void adjustStipend(double rate){
+        monthlyStipend += (monthlyStipend * rate);
         System.out.println("[PAYROLL] Increased TA stipend to PHP " + monthlyStipend);
     }
 
-    @Override
-    public void issueTranscriptOrRecord() {
-        System.out.println("=== TA RECORD: " + fullName + " (Assisting: " + assignedCourse + ") ===");
-        System.out.println("Enrolled: " + enrolledCourses + " | Net Ledger: PHP " + tuitionBalance);
+    public void issueRecord(){
+        System.out.println("=== TA RECORD: " + getFullName() + " (Assisting: " + assignedCourse + ") ===");
+        System.out.println("Enrolled: " + getCourses() + " | Net Ledger: PHP " + getBalance());
     }
 
-    @Override
-    public void approveClearance() {
-        if (tuitionBalance <= 0) {
-            cleared = true;
-            System.out.println("[CLEARANCE] TA " + fullName + " cleared.");
-        } else {
-            System.out.println("[CLEARANCE] HOLD: TA owes PHP " + tuitionBalance);
-        }
+    protected String getClearedMessage(){
+         return "[CLEARANCE] TA " + getFullName() + " cleared.";
+    }
+    protected String getHoldMessage(){
+         return "[CLEARANCE] HOLD: TA owes PHP " + getBalance();
+    }
+
+    public String getSpecialUpdatePrompt(){ 
+        return "New Monthly Stipend: "; 
+    }
+    public void updateSpecialAttribute(String newValue){
+         this.monthlyStipend = Double.parseDouble(newValue);
     }
 }

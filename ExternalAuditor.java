@@ -1,61 +1,57 @@
-import java.util.ArrayList;
+public class ExternalAuditor extends UniversityMember implements Discount {
+    private String organization;
 
-class ExternalAuditor implements UniversityEntityOperations, Enroll {
-    public String id;
-    public String fullName;
-    public String organization;
-    public ArrayList<String> auditedCourses = new ArrayList<>();
-    public double flatFeeBalance = 0.0;
-
-    public ExternalAuditor(String id, String fullName, String organization) {
-        this.id = id;
-        this.fullName = fullName;
+    public ExternalAuditor(String id, String fullName, String organization){
+        super(id, fullName);
         this.organization = organization;
     }
 
-    @Override
     public void registerToSystem() {
-        System.out.println("[REG] External Auditor " + fullName + " from " + organization);
+        System.out.println("[REG] External Auditor " + getFullName() + " from " + organization);
     }
 
-    @Override
-    public void enrollCourse(String courseCode, int units) {
-        auditedCourses.add(courseCode + " [AUDIT]");
-        System.out.println("[AUDIT] Added " + courseCode + " to audit list.");
+    public String getListingLine() {
+        return "[AUDITOR] " + getId() + " - " + getFullName() + " (" + organization + ")";
     }
 
-    @Override
-    public void dropCourse(String courseCode) {
-        auditedCourses.removeIf(c -> c.startsWith(courseCode));
-        System.out.println("[AUDIT] Removed " + courseCode);
+    protected String getCourseLabel(String courseCode, int units){
+        return courseCode + " [AUDIT]";
+    }
+    protected String getEnrollMessage(String courseCode){
+        return "[AUDIT] Added " + courseCode + " to audit list.";
+    }
+    protected String getDropMessage(String courseCode){
+        return "[AUDIT] Removed " + courseCode;
+    }
+    protected String getCourseNotFoundMessage(String courseCode){
+        return "[WARN] Audit course not found.";
     }
 
-    @Override
-    public double calculateTuitionOrStipend() {
-        flatFeeBalance = auditedCourses.size() * 2000.0;
-        return flatFeeBalance;
+    public double calculateAmountDue(){
+        setBalance(getCourses().size() * 2000.0);
+        return getBalance();
     }
 
-    @Override
-    public void processPayment(double amount) {
-        flatFeeBalance -= amount;
-        System.out.println("[BILLING] Audit fee paid: PHP " + amount + ". Remaining: PHP " + flatFeeBalance);
+    protected String getPaymentMessage(double amount) {
+        return "[BILLING] Audit fee paid: PHP " + amount + ". Remaining: PHP " + getBalance();
     }
 
-    @Override
-    public void applyScholarshipOrGrant(double percentage) {
-        flatFeeBalance -= (flatFeeBalance * percentage);
+    public void applyBenefit(double value){ applyDiscount(value); }
+
+    public void applyDiscount(double rate){
+        setBalance(getBalance() - (getBalance() * rate));
         System.out.println("[BILLING] Corporate partner discount applied.");
     }
 
-    @Override
-    public void issueTranscriptOrRecord() {
-        System.out.println("=== CERTIFICATE OF ATTENDANCE (NO CREDIT): " + fullName + " ===");
-        System.out.println("Audited Courses: " + auditedCourses);
+    public void issueRecord(){
+        System.out.println("=== CERTIFICATE OF ATTENDANCE (NO CREDIT): " + getFullName() + " ===");
+        System.out.println("Audited Courses: " + getCourses());
     }
 
-    @Override
-    public void approveClearance() {
-        System.out.println("[CLEARANCE] Library/Campus pass " + (flatFeeBalance <= 0 ? "ACTIVE" : "SUSPENDED"));
+    protected String getClearedMessage(){
+        return "[CLEARANCE] Library/Campus pass ACTIVE";
+    }
+    protected String getHoldMessage(){
+        return "[CLEARANCE] Library/Campus pass SUSPENDED";
     }
 }

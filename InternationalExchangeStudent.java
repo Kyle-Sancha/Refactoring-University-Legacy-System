@@ -1,77 +1,73 @@
-import java.util.ArrayList;
+public class InternationalExchangeStudent extends UniversityMember implements Discount {
+    private String homeUniversity;
+    private String visaStatus;
 
-class InternationalExchangeStudent implements UniversityEntityOperations, Enroll {
-    public String id;
-    public String fullName;
-    public String homeUniversity;
-    public String visaStatus;
-    public ArrayList<String> courses = new ArrayList<>();
-    public int totalUnits = 0;
-    public double balance = 0.0;
-    public boolean cleared = false;
-
-    public InternationalExchangeStudent(String id, String fullName, String homeUniversity, String visaStatus) {
-        this.id = id;
-        this.fullName = fullName;
+    public InternationalExchangeStudent(String id, String fullName, String homeUniversity, String visaStatus){
+        super(id, fullName);
         this.homeUniversity = homeUniversity;
         this.visaStatus = visaStatus;
     }
 
-    @Override
-    public void registerToSystem() {
-        System.out.println("[REG] Exchange Student " + fullName + " from " + homeUniversity + " (Visa: " + visaStatus + ")");
+    public void registerToSystem(){
+        System.out.println("[REG] Exchange Student " + getFullName() + " from " + homeUniversity + " (Visa: " + visaStatus + ")");
     }
 
-    @Override
-    public void enrollCourse(String courseCode, int units) {
+    public String getListingLine(){
+        return "[EXCHANGE] " + getId() + " - " + getFullName() + " (" + homeUniversity + ")";
+    }
+
+    protected String getEnrollmentError(int units){
         if (!visaStatus.equalsIgnoreCase("ACTIVE")) {
-            System.out.println("[ERROR] Cannot enroll. Visa is not ACTIVE.");
-            return;
+            return "[ERROR] Cannot enroll. Visa is not ACTIVE.";
         }
-        courses.add(courseCode + " (" + units + "u)");
-        totalUnits += units;
-        System.out.println("[ENROLL] Exchange student enrolled in " + courseCode);
+        return null;
+    }
+    protected String getEnrollMessage(String courseCode){ 
+        return "[ENROLL] Exchange student enrolled in " + courseCode; 
+    }
+    protected String getDropMessage(String courseCode){ 
+        return "[DROP] Removed " + courseCode + " from exchange record.";
     }
 
-    @Override
-    public void dropCourse(String courseCode) {
-        courses.removeIf(c -> c.startsWith(courseCode));
-        System.out.println("[DROP] Removed " + courseCode + " from exchange record.");
-    }
-
-    @Override
-    public double calculateTuitionOrStipend() {
+    public double calculateAmountDue(){
         double adminFee = 5000.0;
         double foreignStudentSurcharge = 7500.0;
-        balance = adminFee + foreignStudentSurcharge;
-        return balance;
+        setBalance(adminFee + foreignStudentSurcharge);
+        return getBalance();
     }
 
-    @Override
-    public void processPayment(double amount) {
-        balance -= amount;
-        System.out.println("[BILLING] Foreign wire/cash payment of PHP " + amount + ". Remaining: PHP " + balance);
+    protected String getPaymentMessage(double amount){
+        return "[BILLING] Foreign wire/cash payment of PHP " + amount + ". Remaining: PHP " + getBalance();
     }
 
-    @Override
-    public void applyScholarshipOrGrant(double percentage) {
-        balance -= (7500.0 * percentage);
+    public void applyBenefit(double value){ 
+        applyDiscount(value);
+    }
+
+    public void applyDiscount(double rate){
+        setBalance(getBalance() - (7500.0 * rate));
         System.out.println("[GRANT] Applied partner MOU discount to surcharge.");
     }
 
-    @Override
-    public void issueTranscriptOrRecord() {
-        System.out.println("=== EXCHANGE RECORD: " + fullName + " (" + homeUniversity + ") ===");
-        System.out.println("Visa: " + visaStatus + " | Courses: " + courses + " | Due: PHP " + balance);
+    public void issueRecord(){
+        System.out.println("=== EXCHANGE RECORD: " + getFullName() + " (" + homeUniversity + ") ===");
+        System.out.println("Visa: " + visaStatus + " | Courses: " + getCourses() + " | Due: PHP " + getBalance());
     }
 
-    @Override
-    public void approveClearance() {
-        if (balance <= 0 && visaStatus.equalsIgnoreCase("ACTIVE")) {
-            cleared = true;
-            System.out.println("[CLEARANCE] Exchange student cleared for departure/exams.");
-        } else {
-            System.out.println("[CLEARANCE] HOLD: Check balance or visa status.");
-        }
+    protected boolean isEligibleForClearance(){
+        return getBalance() <= 0 && visaStatus.equalsIgnoreCase("ACTIVE");
+    }
+    protected String getClearedMessage(){
+         return "[CLEARANCE] Exchange student cleared for departure/exams.";
+    }
+    protected String getHoldMessage(){
+         return "[CLEARANCE] HOLD: Check balance or visa status.";
+    }
+
+    public String getSpecialUpdatePrompt(){
+         return "New Visa Status: "; 
+    }
+    public void updateSpecialAttribute(String newValue){ 
+        this.visaStatus = newValue;
     }
 }

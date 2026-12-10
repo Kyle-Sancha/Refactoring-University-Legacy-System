@@ -1,92 +1,71 @@
-import java.util.ArrayList;
+public class RegularUndergrad extends UniversityMember implements Discount {
+    private String program;
+    private double discountRate = 0.0;
 
-class RegularUndergrad implements UniversityEntityOperations, Enroll {
-    // Exposed public fields (No encapsulation)
-    public String id;
-    public String fullName;
-    public String program;
-    public ArrayList<String> courses = new ArrayList<>();
-    public int totalUnits = 0;
-    public double balance = 0.0;
-    public double discountRate = 0.0;
-    public boolean cleared = false;
-
-    public RegularUndergrad(String id, String fullName, String program) {
-        this.id = id;
-        this.fullName = fullName;
+    public RegularUndergrad(String id, String fullName, String program){
+        super(id, fullName);
         this.program = program;
     }
 
-    @Override
-    public void registerToSystem() {
-        System.out.println("[REG] Undergrad " + fullName + " (" + id + ") registered under " + program);
+    public void registerToSystem(){
+        System.out.println("[REG] Undergrad " + getFullName() + " (" + getId() + ") registered under " + program);
     }
 
-    @Override
-    public void enrollCourse(String courseCode, int units) {
-        if (totalUnits + units > 24) {
-            System.out.println("[ERROR] Max unit load (24) exceeded for " + fullName);
-            return;
+    public String getListingLine(){
+        return "[UNDERGRAD] " + getId() + " - " + getFullName() + " (" + program + ")";
+    }
+
+    protected String getEnrollmentError(int units){
+        if (getTotalUnits() + units > 24) {
+            return "[ERROR] Max unit load (24) exceeded for " + getFullName();
         }
-        courses.add(courseCode + " (" + units + "u)");
-        totalUnits += units;
-        System.out.println("[ENROLL] Added " + courseCode + " to " + fullName);
+        return null;
     }
-
-    @Override
-    public void dropCourse(String courseCode) {
-        for (int i = 0; i < courses.size(); i++) {
-            if (courses.get(i).startsWith(courseCode)) {
-                courses.remove(i);
-                totalUnits -= 3; // Hardcoded assumption
-                System.out.println("[DROP] Dropped " + courseCode + " for " + fullName);
-                return;
-            }
-        }
-        System.out.println("[WARN] Course not found.");
+    protected String getEnrollMessage(String courseCode){
+         return "[ENROLL] Added " + courseCode + " to " + getFullName(); 
     }
+    protected String getDropMessage(String courseCode){ 
+        return "[DROP] Dropped " + courseCode + " for " + getFullName();
+    }
+    protected String getCourseNotFoundMessage(String courseCode){
+         return "[WARN] Course not found.";
+ }
 
-    @Override
-    public double calculateTuitionOrStipend() {
+    public double calculateAmountDue(){
         double ratePerUnit = 1500.0;
         double miscFee = 4500.0;
-        double gross = (totalUnits * ratePerUnit) + miscFee;
-        balance = gross - (gross * discountRate);
-        return balance;
+        double gross = (getTotalUnits() * ratePerUnit) + miscFee;
+        setBalance(gross - (gross * discountRate));
+        return getBalance();
     }
 
-    @Override
-    public void processPayment(double amount) {
-        if (amount <= 0) {
-            System.out.println("[ERROR] Invalid payment amount.");
-            return;
-        }
-        balance -= amount;
-        System.out.println("[BILLING] Payment of PHP " + amount + " received. Remaining balance: PHP " + balance);
+    protected boolean requiresPositivePayment(){ 
+        return true;
+     }
+    protected String getPaymentMessage(double amount){
+        return "[BILLING] Payment of PHP " + amount + " received. Remaining balance: PHP " + getBalance();
     }
 
-    @Override
-    public void applyScholarshipOrGrant(double percentage) {
-        this.discountRate = percentage;
-        System.out.println("[GRANT] Applied " + (percentage * 100) + "% discount to " + fullName);
+    public void applyBenefit(double value){ 
+        applyDiscount(value);
     }
 
-    @Override
-    public void issueTranscriptOrRecord() {
-        System.out.println("=== OFFICIAL RECORD: " + fullName + " [" + id + "] ===");
-        System.out.println("Program: " + program + " | Units: " + totalUnits);
-        System.out.println("Courses: " + courses);
-        System.out.println("Current Balance: PHP " + balance);
+    public void applyDiscount(double rate){
+        this.discountRate = rate;
+        System.out.println("[GRANT] Applied " + (rate * 100) + "% discount to " + getFullName());
     }
 
-    @Override
-    public void approveClearance() {
-        if (balance <= 0) {
-            cleared = true;
-            System.out.println("[CLEARANCE] " + fullName + " is CLEARED for exams.");
-        } else {
-            cleared = false;
-            System.out.println("[CLEARANCE] HOLD: " + fullName + " still owes PHP " + balance);
-        }
+    public void issueRecord(){
+        System.out.println("=== OFFICIAL RECORD: " + getFullName() + " [" + getId() + "] ===");
+        System.out.println("Program: " + program + " | Units: " + getTotalUnits());
+        System.out.println("Courses: " + getCourses());
+        System.out.println("Current Balance: PHP " + getBalance());
     }
+
+    protected String getClearedMessage(){
+         return "[CLEARANCE] " + getFullName() + " is CLEARED for exams.";
+     }
+    protected String getHoldMessage(){
+         return "[CLEARANCE] HOLD: " + getFullName() + " still owes PHP " + getBalance();
+     }
 }
